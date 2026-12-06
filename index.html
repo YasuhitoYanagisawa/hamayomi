@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ハマヨミ（試作）</title>
+<meta name="description" content="石川の浜の、明日と来週の水揚げの予報。豊漁を、値崩れではなく売り物に。FISH×TECH 2026 Chattso-GPT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sea:#0d3b66; --sea2:#14507f; --foam:#eef5fb; --ink:#14202b; --sub:#5b6772; --line:#dfe6ec;
+  --coral:#e4572e; --gold:#f2a541; --kelp:#1f9d74; --bg:#f6f8fa; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:76px}
+.wrap{max-width:520px;margin:0 auto}
+header{background:linear-gradient(160deg,var(--sea),var(--sea2));color:#fff;padding:18px 16px 16px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-38px;height:60px;background:radial-gradient(60% 100% at 50% 0,rgba(255,255,255,.14),transparent 70%)}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.04em}
+.brand .tag{font-size:11px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px}
+.lead{margin:6px 0 0;font-size:13px;opacity:.9}
+.datebar{display:flex;gap:6px;margin-top:14px}
+.datebar button{flex:1;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+.datebar button.on{background:#fff;color:var(--sea);font-weight:700}
+main{padding:14px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.muted{color:var(--sub);font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.weather{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.weather div{background:var(--foam);border-radius:10px;padding:8px;text-align:center}
+.weather b{display:block;font-size:18px}
+.sp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.sp:first-of-type{border-top:0}
+.sp .nm{font-weight:700;font-size:16px}
+.sp .qty{text-align:right;font-weight:900;font-size:17px;color:var(--sea)}
+.sp .qty small{font-weight:500;font-size:11px;color:var(--sub)}
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.badge{font-size:10.5px;border-radius:99px;padding:1px 7px;border:1px solid}
+.b-hot{color:var(--coral);border-color:var(--coral)}
+.b-easy{color:var(--kelp);border-color:var(--kelp)}
+.b-hard{color:#8a6d1d;border-color:var(--gold)}
+.b-brand{color:#7b3fa0;border-color:#b48ad0}
+svg.spark{width:120px;height:30px}
+.alert{border-left:5px solid var(--coral)}
+.btn{display:inline-block;border:0;background:var(--coral);color:#fff;font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--sea);border:1px solid var(--sea)}
+.btn.sea{background:var(--sea)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:flex;max-width:520px;width:100%}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:11px;color:var(--sub);padding:8px 0 10px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+nav button.on{color:var(--sea);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheet .pane{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:88vh;overflow:auto}
+.pane h3{margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{color:var(--sub);font-weight:500}
+.prop{white-space:pre-wrap;background:var(--foam);border-radius:10px;padding:12px;font-size:13px;line-height:1.7}
+.flow{display:grid;gap:8px}
+.flow div{background:var(--foam);border-radius:10px;padding:10px 12px;font-size:13px}
+.flow div b{color:var(--sea)}
+.arrow{text-align:center;color:var(--sub);font-size:12px;background:none!important;padding:0!important}
+.scan{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.scan .beam{position:absolute;left:0;right:0;height:40px;background:linear-gradient(180deg,transparent,rgba(31,157,116,.35),transparent);top:-40px;display:none}
+.scan.run .beam{display:block;animation:sweep 1.4s ease-in-out 2}
+@keyframes sweep{to{top:100%}}
+.hidden{display:none}
+.big{font-size:28px;font-weight:900;color:var(--coral)}
+footer{padding:4px 16px 20px;font-size:11px;color:var(--sub)}
+a{color:var(--sea2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><h1>ハマヨミ</h1><span class="tag">試作版</span></div>
+  <p class="lead">石川の浜の、あすと来週の予報。豊漁を、値崩れではなく売り物に。</p>
+  <div class="datebar" id="datebar"></div>
+</header>
+<main>
+  <!-- 予報 -->
+  <section id="v-fc">
+    <div class="card">
+      <h2>出漁の見込み <span class="muted" id="wxsrc"></span></h2>
+      <div class="weather" id="wx"></div>
+      <p class="muted" style="margin:8px 0 0">波が高い日は、定置網の網を上げられないことがあります。この試作では、波の高さから出漁できる見込みの目安を出しています（目安は仮の設定）。</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">魚種ごとの予報</h2><span class="muted">主要港・kg</span></div>
+      <div id="list"></div>
+    </div>
+  </section>
+  <!-- 豊漁アラート -->
+  <section id="v-al" class="hidden">
+    <div class="card alert">
+      <h2>豊漁アラート</h2>
+      <p class="muted" style="margin:0">ふだんより大きく揚がりそうで、量が多いと値段が下がりやすい魚です。前もって量販店や外食に声をかけると、値崩れを和らげられます。</p>
+    </div>
+    <div id="alerts"></div>
+    <div class="card">
+      <h2>実際にあった豊漁の日</h2>
+      <p style="margin:0 0 6px">11月27日、主要港の<b>マサバ</b>は <span class="big">14,723kg</span></p>
+      <p class="muted" style="margin:0">前後5日の平均（約1,200kg）の約12倍。すず（珠洲）の定置網だけで2万kgを超えました。こうした日を前の日に知らせるのが、ハマヨミの役目です。</p>
+    </div>
+  </section>
+  <!-- 産地の入力 -->
+  <section id="v-in" class="hidden">
+    <div class="card">
+      <h2>産地の入力：いつもの投稿を、そのまま読み込む</h2>
+      <p class="muted" style="margin:0 0 10px">漁協は今も、セリの前に入荷の案内を写真でLINEに流しています。ハマヨミは、その写真をAIで表に読み取ります。入力の手間は増えません。</p>
+      <div class="scan" id="scan">
+        <svg viewBox="0 0 360 250" width="100%" role="img" aria-label="入荷案内の見本（架空）">
+          <rect x="0" y="0" width="360" height="250" fill="#fbfaf6"/>
+          <text x="180" y="24" font-size="13" text-anchor="middle" font-weight="700" fill="#222">夜セリ 入荷案内（見本・架空）</text>
+          <g font-size="11" fill="#333">
+            <line x1="14" y1="36" x2="346" y2="36" stroke="#999"/>
+            <text x="20" y="56">西海</text><text x="80" y="56">加能ガニ 140　香箱 95　甘エビ 62</text>
+            <line x1="14" y1="66" x2="346" y2="66" stroke="#ccc"/>
+            <text x="20" y="86">金沢</text><text x="80" y="86">加能ガニ 700　香箱 650　カレイ 30</text>
+            <line x1="14" y1="96" x2="346" y2="96" stroke="#ccc"/>
+            <text x="20" y="116">小木</text><text x="80" y="116">加能ガニ 65　香箱 70　紅ズワイ 35</text>
+            <line x1="14" y1="126" x2="346" y2="126" stroke="#ccc"/>
+            <text x="20" y="146">すず</text><text x="80" y="146">ブリ 120本　サバ 2,200kg</text>
+            <line x1="14" y1="156" x2="346" y2="156" stroke="#ccc"/>
+            <text x="20" y="176">七尾</text><text x="80" y="176">アジ 800kg　サワラ 400kg</text>
+            <line x1="14" y1="186" x2="346" y2="186" stroke="#999"/>
+            <text x="20" y="210" fill="#777">※数字は架空の見本です。単位のない数は箱数。</text>
+          </g>
+        </svg>
+        <div class="beam"></div>
+      </div>
+      <div style="margin-top:10px" class="row"><button class="btn sea" id="readbtn">AIで読み取る</button><span class="muted">試作では見本を読み取ります</span></div>
+      <div id="readout" class="hidden" style="margin-top:12px">
+        <table id="readtbl"><thead><tr><th>地区</th><th>魚種</th><th>量</th><th>単位</th></tr></thead><tbody></tbody></table>
+        <div class="row" style="margin-top:10px"><button class="btn" id="okbtn">確認して共有</button><span class="muted" id="okmsg"></span></div>
+      </div>
+    </div>
+  </section>
+  <!-- しくみ -->
+  <section id="v-ab" class="hidden">
+    <div class="card">
+      <h2>しくみ</h2>
+      <div class="flow">
+        <div><b>① 産地の発信</b>　漁協がLINEに流している入荷案内・出漁状況（写真と文章）をAIで読み取り、データとしてためる</div>
+        <div class="arrow">＋</div>
+        <div><b>② 公開データ</b>　石川県の漁獲量日報（毎日・主要港）、水揚げ実績（月別・20年分）、天気と波の予報</div>
+        <div class="arrow">↓</div>
+        <div><b>③ 予報</b>　あす・あさって・来週の魚種ごとの量を、幅つきで出す。量で値段が崩れやすい魚には、豊漁アラート</div>
+        <div class="arrow">↓</div>
+        <div><b>④ 豊洲と買い手へ</b>　卸・仲卸がスマホで見て、量販店や外食に特売を前もって提案する</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>この試作について</h2>
+      <p class="muted" style="margin:0">予報は、県の漁獲量日報（2026年11月25〜30日、主要港）と水揚げ実績（2019〜2025年、2024年を除く）から作った簡単なモデルです。幅は、過去のデータで月ごとの量を予測したときの誤差の目安です。単価は月別の平均（円/kg）。産地の入力画面の表は架空の見本です。</p>
+    </div>
+  </section>
+</main>
+<footer>FISH×TECH 2026 チーム Chattso-GPT ／ データ：石川県水産総合センター 県内漁獲量日報、石川県 水揚実績データ、気象庁</footer>
+</div>
+<nav><div class="in">
+  <button data-v="fc" class="on"><i>🌊</i>予報</button>
+  <button data-v="al"><i>📣</i>豊漁アラート</button>
+  <button data-v="in"><i>📷</i>産地の入力</button>
+  <button data-v="ab"><i>🧭</i>しくみ</button>
+</div></nav>
+<div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
+<script>
+const META={"ぶり": {"kg_month": [160500, 106226, 154922, 134938, 237274, 283060, 87799, 72856, 83912, 217544, 100264, 279651], "yen_kg": [1456, 828, 485, 316, 242, 194, 342, 326, 329, 252, 1205, 1624], "rho": -0.1, "p": 0.11876447363614089, "err": 68}, "ふくらぎ": {"kg_month": [78573, 37023, 34543, 24602, 239811, 172260, 145975, 189278, 148992, 154036, 117371, 108841], "yen_kg": [329, 375, 310, 283, 174, 276, 321, 203, 285, 232, 248, 274], "rho": -0.65, "p": 2.675025068086288e-32, "err": 92}, "がんど": {"kg_month": [10901, 40991, 27562, 27746, 171208, 62198, 56624, 223922, 277760, 400030, 122025, 18963], "yen_kg": [392, 351, 292, 269, 232, 353, 328, 210, 238, 237, 256, 368], "rho": -0.62, "p": 4.755075611095215e-29, "err": 73}, "こぞくら": {"kg_month": [2031, 11, 12, 41, 342, 406, 18083, 129118, 359837, 49594, 3333, 1049], "yen_kg": [276, 493, 661, 342, 166, 226, 161, 132, 144, 133, 209, 156], "rho": -0.39, "p": 1.005947152458306e-07, "err": 69}, "まさば": {"kg_month": [273019, 227637, 510520, 325332, 587652, 1179434, 1105792, 557954, 654397, 754427, 317177, 189925], "yen_kg": [149, 140, 108, 128, 119, 98, 89, 91, 105, 107, 148, 147], "rho": -0.64, "p": 8.807577881263834e-32, "err": 58}, "まあじ": {"kg_month": [64531, 46759, 92638, 47090, 195011, 373631, 292227, 132892, 137268, 311645, 200828, 60487], "yen_kg": [282, 244, 238, 438, 305, 316, 303, 372, 335, 259, 284, 318], "rho": -0.6, "p": 2.5521234227717945e-26, "err": 46}, "さわら": {"kg_month": [34071, 10401, 11758, 88076, 101561, 110278, 155341, 60092, 145059, 204794, 158382, 116066], "yen_kg": [892, 766, 1062, 711, 703, 527, 465, 603, 404, 394, 637, 721], "rho": -0.6, "p": 3.14438808926783e-27, "err": 59}, "あおりいか": {"kg_month": [5144, 798, 5, 71, 3119, 492, 293, 1178, 15089, 23832, 51560, 33195], "yen_kg": [1416, 737, 723, 1893, 1058, 1293, 1273, 887, 1101, 1383, 1326, 1448], "rho": -0.32, "p": 5.0559761260647976e-06, "err": 27}, "しいら": {"kg_month": [2031, 0, 0, 0, 1253, 8947, 39408, 48981, 71506, 122432, 173615, 93040], "yen_kg": [60, 500, 667, null, 92, 116, 117, 144, 139, 133, 75, 73], "rho": -0.38, "p": 6.737614985224005e-07, "err": 67}, "ふぐ類": {"kg_month": [18144, 34727, 97702, 151505, 184531, 69004, 12006, 4909, 8894, 8289, 18114, 17232], "yen_kg": [290, 277, 252, 223, 164, 139, 216, 222, 225, 293, 252, 259], "rho": -0.36, "p": 3.1353344854017937e-09, "err": 41}, "ひらまさ": {"kg_month": [8005, 3188, 2594, 5941, 21492, 10674, 7631, 8097, 8038, 6279, 11684, 9458], "yen_kg": [714, 830, 744, 708, 507, 654, 838, 919, 671, 614, 522, 624], "rho": -0.7, "p": 1.1618218235887425e-39, "err": 66}, "すずき": {"kg_month": [17833, 4450, 8844, 13538, 14505, 13237, 13288, 7243, 4929, 9573, 9925, 29060], "yen_kg": [516, 717, 632, 499, 462, 657, 937, 1234, 984, 752, 645, 477], "rho": -0.44, "p": 7.54907962930966e-14, "err": 40}, "まだい": {"kg_month": [11970, 7639, 16909, 43540, 89375, 37900, 41061, 26681, 25259, 39362, 15691, 13269], "yen_kg": [738, 937, 885, 608, 405, 513, 574, 781, 764, 586, 805, 751], "rho": -0.71, "p": 1.6961939489870398e-41, "err": 37}, "まだこ": {"kg_month": [6812, 3889, 3820, 5257, 10491, 22001, 31449, 11815, 2306, 2624, 5159, 6552], "yen_kg": [1092, 1156, 1397, 1393, 1011, 913, 829, 803, 874, 1015, 1051, 1162], "rho": -0.59, "p": 3.1000536793144557e-26, "err": 24}, "するめいか": {"kg_month": [199039, 150733, 130666, 70288, 311038, 959359, 967508, 377700, 397122, 363017, 239488, 327491], "yen_kg": [695, 591, 668, 746, 725, 574, 558, 809, 835, 884, 961, 1024], "rho": -0.1, "p": 0.10023359908039417, "err": 78}, "ずわいがに": {"kg_month": [24783, 26048, 16856, 0, 0, 0, 0, 0, 0, 0, 78467, 44116], "yen_kg": [4562, 4404, 3122, null, null, null, null, null, null, null, 6019, 7551], "rho": -0.11, "p": 0.2463602997433765, "err": 28}, "こうばこ": {"kg_month": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 102836, 32226], "yen_kg": [null, null, null, null, null, null, null, null, null, null, 2856, 2871], "rho": -0.14, "p": 0.3168424807703829, "err": 23}, "そうだがつお": {"kg_month": [38880, 204, 2, 5, 975, 1364, 10426, 2501, 4603, 28368, 52652, 72467], "yen_kg": [79, 65, 1421, 1167, 80, 135, 84, 139, 218, 126, 108, 99], "rho": -0.7, "p": 8.395504582846006e-28, "err": 70}, "まいわし": {"kg_month": [8757, 2224318, 3784395, 3510092, 1623667, 966394, 885374, 489985, 29565, 5104, 596, 89], "yen_kg": [154, 52, 43, 54, 55, 34, 40, 46, 17, 83, 23, 177], "rho": -0.52, "p": 2.3335481691024147e-17, "err": 69}, "あまえび": {"kg_month": [68954, 46871, 48614, 67500, 102883, 121087, 41499, 4522, 84221, 82040, 14303, 32712], "yen_kg": [1340, 1626, 1592, 1252, 1030, 1070, 1552, 2108, 1212, 1258, 2175, 2056], "rho": -0.85, "p": 7.614165953560632e-73, "err": 24}, "にぎす": {"kg_month": [44948, 58225, 92036, 93547, 120174, 136782, 1118, 5, 109933, 113949, 35014, 26927], "yen_kg": [402, 382, 350, 323, 288, 319, 476, 641, 356, 321, 428, 437], "rho": -0.66, "p": 2.0132798938355343e-31, "err": 18}};
+const NIPPO={"D":["11月25日","11月26日","11月27日","11月28日","11月29日","11月30日"],"sp":{"あおりいか":[1028,1706,1200,515,1061,1922],"かつお":[40,32,26,0,0,23],"かます":[228,67,929,160,0,331],"くろばんちょ":[1595,1010,1026,693,0,574],"こぞくら":[0,21,32,0,107,21],"さわら":[1300,1740,3202,625,2887,1114],"しいら":[3412,3813,5803,5250,2867,6247],"すずき":[163,217,48,69,59,674],"そうだがつお":[2062,569,1305,448,503,135],"ひらまさ":[516,117,458,124,81,414],"ふくらぎ":[913,389,281,253,198,1275],"ふぐ類":[613,887,1119,650,23,781],"ぶり":[2712,6903,12572,1787,7604,6350],"まあじ":[2692,504,3487,2043,90,1292],"まさば":[1355,1248,14723,912,730,1691],"いしだい":[0,0,23,54,0,46],"かわはぎ":[39,0,58,59,0,52],"くろだい":[0,0,0,0,0,38],"するめいか":[0,0,20,25,0,59],"まだい":[92,0,0,0,25,63],"まだこ":[54,85,52,47,97,137],"くろまぐろ":[0,0,166,0,0,0],"がんど":[73,24,0,0,0,0],"かじき類":[0,29,0,0,0,0],"こうばこ":[0,215,0,0,0,0],"ずわいがに":[0,530,0,0,0,0],"ごまさば":[34,0,0,0,0,0]},
+"ga":{"定置網|能都支所":[3139,6179,5221,0,15729,9452],"定置網|七尾地区":[15551,12283,19515,13714,0,13681],"さし網|能都支所":[33,85,52,0,97,106],"定置網|小木支所":[0,728,227,0,481,0],"釣り|能都支所":[21,0,0,0,25,0],"定置網|すず支所":[177,86,21515,0,0,0],"底曳網|すず支所":[0,745,0,0,0,0]}}
+;
+const LABEL={"ぶり":"ブリ","ふくらぎ":"フクラギ（ブリの若魚）","がんど":"ガンド（ブリの若魚）","こぞくら":"コゾクラ","まさば":"マサバ","まあじ":"マアジ","さわら":"サワラ","あおりいか":"アオリイカ","しいら":"シイラ","ふぐ類":"フグ類","ひらまさ":"ヒラマサ","すずき":"スズキ","まだい":"マダイ","まだこ":"マダコ","するめいか":"スルメイカ","ずわいがに":"ズワイガニ（加能ガニ）","こうばこ":"香箱ガニ","そうだがつお":"ソウダガツオ"};
+const BRAND={"ぶり":"天然能登寒ぶり・煌","ずわいがに":"輝・一番推し"};
+// 天気：気象庁の予報（石川県）を読めればそれを使い、だめなら見本の値
+let WAVE=[2.0,2.5,3.0,2.5,2.0,2.0,2.5];
+let wxsrc="（見本の値）";
+async function loadWx(){
+  try{
+    const r=await fetch("https://www.jma.go.jp/bosai/forecast/data/forecast/170000.json",{cache:"no-store"});
+    const j=await r.json();
+    const ts=j[0].timeSeries[0].areas[0].waves||[];
+    const nums=ts.map(s=>{const m=String(s).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).match(/(\d+(\.\d+)?)/g);return m?Math.max(...m.map(Number)):null}).filter(x=>x!=null);
+    if(nums.length){WAVE=[nums[0],nums[1]??nums[0],nums[2]??nums[1]??nums[0],...WAVE.slice(3)];wxsrc="（気象庁の予報）";}
+  }catch(e){}
+}
+function goProb(w){return w>=3.5?0.15:w>=3?0.4:w>=2.5?0.75:0.92}
+const DAYS=[{k:1,t:"あす"},{k:2,t:"あさって"},{k:7,t:"来週"}];
+let day=1;
+const today=new Date();
+function fmtD(off){const d=new Date(today);d.setDate(d.getDate()+off);return `${d.getMonth()+1}/${d.getDate()}`}
+function forecast(sp,off){
+  const arr=NIPPO.sp[sp]; if(!arr) return null;
+  const pos=arr.filter(v=>v>0); if(pos.length<2) return null;
+  const sorted=[...pos].sort((a,b)=>a-b); const med=sorted[Math.floor(sorted.length/2)];
+  const m=META[sp]; const cm=today.getMonth(); const tm=new Date(today.getTime()+off*864e5).getMonth();
+  let season=1; if(m&&m.kg_month[cm]>0){season=Math.pow(Math.max(m.kg_month[tm],1)/m.kg_month[cm],Math.min(off,30)/30)}
+  const w=off<=3?WAVE[off-1]:WAVE[Math.min(off-1,WAVE.length-1)];
+  const p=goProb(w);
+  const mid=med*season*p; const err=(m?m.err:60)/100*(off>=7?1.25:1);
+  return {mid,lo:Math.max(0,mid*(1-err)),hi:mid*(1+err),p,med,max:Math.max(...arr),arr};
+}
+function spark(arr){const mx=Math.max(...arr,1);const bw=120/arr.length;return `<svg class="spark" viewBox="0 0 120 30">${arr.map((v,i)=>`<rect x="${i*bw+2}" y="${30-26*v/mx}" width="${bw-4}" height="${26*v/mx}" rx="2" fill="${i===arr.length-1?'#14507f':'#9fb8cf'}"/>`).join("")}</svg>`}
+function n(v){return Math.round(v/10)*10>=1000?Math.round(v/100)*100:Math.round(v/10)*10}
+function badges(sp){const m=META[sp];if(!m)return"";let s="";if(m.rho!=null&&m.rho<=-0.5)s+=`<span class="badge b-hot">量で値崩れしやすい</span>`;if(m.err<=35)s+=`<span class="badge b-easy">読みやすい</span>`;else if(m.err>=55)s+=`<span class="badge b-hard">ぶれやすい</span>`;if(BRAND[sp])s+=`<span class="badge b-brand">${BRAND[sp]}</span>`;return s}
+function renderDate(){document.getElementById("datebar").innerHTML=DAYS.map(d=>`<button data-d="${d.k}" class="${d.k===day?'on':''}">${d.t}<br><small>${fmtD(d.k)}</small></button>`).join("");document.querySelectorAll("#datebar button").forEach(b=>b.onclick=()=>{day=+b.dataset.d;render()})}
+function renderWx(){
+  const w=WAVE[Math.min(day-1,WAVE.length-1)];const p=goProb(w);
+  document.getElementById("wxsrc").textContent=wxsrc;
+  document.getElementById("wx").innerHTML=`<div><span class="muted">波</span><b>${w}m</b></div><div><span class="muted">定置網</span><b>${Math.round(p*100)}%</b></div><div><span class="muted">判断</span><b style="font-size:15px;padding-top:3px">${p>=0.9?'ほぼ出漁':p>=0.7?'出漁の見込み':p>=0.4?'微妙':'休みが多い'}</b></div>`;
+}
+function rows(){return Object.keys(NIPPO.sp).filter(s=>LABEL[s]).map(s=>({s,f:forecast(s,day)})).filter(x=>x.f).sort((a,b)=>b.f.mid-a.f.mid)}
+function renderList(){
+  document.getElementById("list").innerHTML=rows().map(({s,f})=>{const m=META[s];const mo=new Date(today.getTime()+day*864e5).getMonth();const yen=m&&m.yen_kg[mo];
+  return `<div class="sp" data-s="${s}"><div><div class="nm">${LABEL[s]}</div><div class="badges">${badges(s)}</div></div><div class="qty">約${n(f.mid).toLocaleString()}<br><small>幅 ${n(f.lo).toLocaleString()}〜${n(f.hi).toLocaleString()}　平年 ${yen?yen.toLocaleString()+'円/kg':'—'}</small></div><div class="muted">直近6日（${NIPPO.D[0]}〜${NIPPO.D[5]}）</div><div>${spark(f.arr)}</div></div>`}).join("");
+  document.querySelectorAll(".sp").forEach(e=>e.onclick=()=>detail(e.dataset.s));
+}
+function alerts(){
+  return rows().filter(({s,f})=>{const m=META[s];return m&&m.rho!=null&&m.rho<=-0.5&&f.hi>=f.med*1.3&&f.mid>=300});
+}
+function renderAlerts(){
+  const a=alerts();
+  document.getElementById("alerts").innerHTML=a.length?a.map(({s,f})=>`<div class="card"><div class="row" style="justify-content:space-between"><div><div style="font-weight:900;font-size:17px">${LABEL[s]}</div><div class="badges">${badges(s)}</div></div><div class="qty" style="text-align:right;font-weight:900;color:var(--coral)">最大 ${n(f.hi).toLocaleString()}kg</div></div><p class="muted" style="margin:6px 0 10px">直近の中央値 ${n(f.med).toLocaleString()}kg。量が多い月ほど安くなる魚です（量と単価の順位相関 ${META[s].rho}）。</p><button class="btn" onclick="propose('${s}')">特売の提案をつくる</button></div>`).join(""):`<div class="card"><p class="muted" style="margin:0">${DAYS.find(d=>d.k===day).t}は、大きな豊漁の見込みはありません。</p></div>`;
+}
+function detail(s){
+  const f=forecast(s,day),m=META[s];const mo=new Date(today.getTime()+day*864e5).getMonth();
+  const months=m.kg_month;const mx=Math.max(...months,1);
+  document.getElementById("pane").innerHTML=`<h3>${LABEL[s]}</h3><div class="badges" style="margin-bottom:10px">${badges(s)}</div>
+  <table><tr><th>${DAYS.find(d=>d.k===day).t}（${fmtD(day)}）の予報</th><td><b>約${n(f.mid).toLocaleString()}kg</b>（幅 ${n(f.lo).toLocaleString()}〜${n(f.hi).toLocaleString()}）</td></tr>
+  <tr><th>直近6日</th><td>${f.arr.map(v=>v.toLocaleString()).join(" / ")}</td></tr>
+  <tr><th>定置網の出漁見込み</th><td>${Math.round(f.p*100)}%</td></tr>
+  <tr><th>${mo+1}月の平年の単価</th><td>${m.yen_kg[mo]?m.yen_kg[mo].toLocaleString()+'円/kg':'—'}</td></tr>
+  <tr><th>月ごとの量の読みやすさ</th><td>誤差 約${m.err}%</td></tr></table>
+  <p class="muted" style="margin:12px 0 4px">月ごとの水揚げ（県全体・平年）</p>
+  <svg viewBox="0 0 240 70" width="100%">${months.map((v,i)=>`<rect x="${i*20+3}" y="${58-50*v/mx}" width="14" height="${50*v/mx}" fill="${i===mo?'#e4572e':'#9fb8cf'}" rx="2"/><text x="${i*20+10}" y="68" font-size="7" text-anchor="middle" fill="#5b6772">${i+1}</text>`).join("")}</svg>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="propose('${s}')">提案をつくる</button><button class="btn ghost" onclick="closeSheet()">閉じる</button></div>`;
+  openSheet();
+}
+function propose(s){
+  const f=forecast(s,day),m=META[s];const mo=new Date(today.getTime()+day*864e5).getMonth();const yen=m.yen_kg[mo];
+  const txt=`【特売のご提案】石川県産 ${LABEL[s]}
+入荷見込み：${fmtD(day+1)}ごろ（${fmtD(day)}水揚げ・翌日着）
+水揚げの予報：${n(f.lo).toLocaleString()}〜${n(f.hi).toLocaleString()}kg（石川の主要港、ハマヨミ試算）
+参考：${mo+1}月の産地の平年単価 ${yen?yen.toLocaleString()+'円/kg':'—'}
+産地：石川県（能登の定置網ほか）${BRAND[s]?'\nブランド：'+BRAND[s]:''}
+ひとこと：量がまとまりそうな日です。前日のうちに数量を押さえていただければ、鮮度のよいものをまとめてお届けできます。`;
+  document.getElementById("pane").innerHTML=`<h3>量販店・外食への提案</h3><p class="muted" style="margin:0 0 8px">卸・仲卸が、そのまま送れる文面です。</p><div class="prop" id="ptxt">${txt}</div><div class="row" style="margin-top:12px"><button class="btn" id="cp">文面をコピー</button><button class="btn ghost" onclick="closeSheet()">閉じる</button></div><p class="muted" id="cpmsg"></p>`;
+  document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt);document.getElementById("cpmsg").textContent="コピーしました"}catch(e){document.getElementById("cpmsg").textContent="コピーできませんでした。文面を長押しして選んでください"}};
+  openSheet();
+}
+function openSheet(){document.getElementById("sheet").classList.add("on")}
+function closeSheet(){document.getElementById("sheet").classList.remove("on")}
+document.getElementById("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+// 産地の入力
+const READ=[["西海","加能ガニ",140,"箱"],["西海","香箱ガニ",95,"箱"],["西海","甘エビ",62,"箱"],["金沢","加能ガニ",700,"箱"],["金沢","香箱ガニ",650,"箱"],["金沢","カレイ",30,"箱"],["小木","加能ガニ",65,"箱"],["小木","香箱ガニ",70,"箱"],["小木","紅ズワイ",35,"箱"],["すず","ブリ",120,"本"],["すず","サバ",2200,"kg"],["七尾","アジ",800,"kg"],["七尾","サワラ",400,"kg"]];
+document.getElementById("readbtn").onclick=()=>{const sc=document.getElementById("scan");sc.classList.remove("run");void sc.offsetWidth;sc.classList.add("run");setTimeout(()=>{document.querySelector("#readtbl tbody").innerHTML=READ.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].toLocaleString()}</td><td>${r[3]}</td></tr>`).join("");document.getElementById("readout").classList.remove("hidden")},2900)};
+document.getElementById("okbtn").onclick=()=>{document.getElementById("okmsg").textContent="豊洲の卸・仲卸に共有しました（試作）"};
+// 画面切り替え
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["fc","al","in","ab"].forEach(v=>document.getElementById("v-"+v).classList.toggle("hidden",v!==b.dataset.v));window.scrollTo(0,0)});
+function render(){renderDate();renderWx();renderList();renderAlerts()}
+render();loadWx().then(render);
+</script>
+</body>
+</html>

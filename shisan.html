@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI営業センター 導入効果の試算（FISH×TECH 2026 Chattso-GPT）</title>
+<meta name="description" content="AIが売り先に電話で提案するAI営業センター（試作）を、鮮魚の卸・産地の仲買が入れた場合の効果を試算するページ。">
+<style>
+  :root { --navy:#0A1A3A; --blue:#2251FF; --coral:#FF6B4A; --bg:#F4F7FB; --line:#D5DEEC; --sub:#4A5578; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif; }
+  header { background: var(--navy); color: #fff; padding: 20px 24px; }
+  header h1 { margin: 0; font-size: 24px; font-weight: 900; }
+  header h1 small { display: block; font-size: 13px; font-weight: 700; color: #7FD8FF; letter-spacing: .08em; margin-bottom: 4px; }
+  header p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #DCE6FA; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .step { font-size: 13px; font-weight: 700; color: var(--blue); letter-spacing: .08em; margin: 0 0 4px; }
+  h2 { margin: 0 0 12px; font-size: 19px; font-weight: 900; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--sub); line-height: 1.7; }
+  footer a { color: var(--blue); }
+  .note { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1><small>AI営業センター（AIコールセンター）試作</small>導入効果の試算</h1>
+  <p>豊漁の日の魚を、AIの営業担当が飲食店・スーパー・旅館などに電話で提案する仕組みです。スライダーで前提を変えると、効果が変わります。</p>
+</header>
+<main>
+  <section class="card plan">
+    <p class="step">導入効果の試算</p>
+    <h2>AI営業センターを入れると、どうなる？（鮮魚の卸・産地の仲買の場合）</h2>
+    <div class="sim">
+      <div class="inputs">
+        <label>1か月の架電件数 <output id="o_calls"></output><input type="range" id="i_calls" min="500" max="4000" step="100" value="2000"></label>
+        <label>担当者につながる割合 <output id="o_conn"></output><input type="range" id="i_conn" min="10" max="70" step="5" value="30"></label>
+        <label>つながった店のうち、サンプル・商談になる割合 <output id="o_lead"></output><input type="range" id="i_lead" min="1" max="30" step="1" value="5"></label>
+        <label>サンプル・商談のうち、取引が始まる割合 <output id="o_win"></output><input type="range" id="i_win" min="5" max="60" step="5" value="25"></label>
+        <label>1店あたりの月の仕入れ額 <output id="o_buy"></output><input type="range" id="i_buy" min="3" max="50" step="1" value="8"></label>
+        <label>粗利率 <output id="o_gm"></output><input type="range" id="i_gm" min="5" max="40" step="1" value="15"></label>
+      </div>
+      <div class="results">
+        <div class="kpi"><p>毎月の新規取引</p><b id="r_new"></b></div>
+        <div class="kpi"><p>半年後の取引先数</p><b id="r_shops"></b></div>
+        <div class="kpi hot"><p>半年後の月の売上増</p><b id="r_sales"></b></div>
+        <div class="kpi hot"><p>半年後の月の粗利増</p><b id="r_gp"></b></div>
+        <table>
+          <thead><tr><th>月の架電コスト</th><th>人がかける場合</th><th>AI営業センター</th></tr></thead>
+          <tbody><tr><td id="r_callsLabel"></td><td id="r_human"></td><td id="r_ai"></td></tr></tbody>
+        </table>
+        <p class="note">仮定：人は時給1,500円で1時間12件、AIは1件約16円（クラコール＋LiveKit無料枠＋Gemini、固定電話に1件2分の試算から）。取引先は毎月1割が離れるとして計算。数字はすべて仮定で、実績ではありません。</p>
+      </div>
+    </div>
+    <h2 style="margin-top:20px">（架空）Sakana Entertainment AI・DX事業の売上計画</h2>
+    <table class="pl">
+      <thead><tr><th>年度</th><th>エリア</th><th>AI営業センター<br>（月15万円／社）</th><th>ハマヨミ<br>（月5,000円／社）</th><th>売上</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>2027</td><td>石川で試験導入</td><td>10社</td><td>50社</td><td><b>2,100万円</b></td><td><span class="pbar" style="width:5%"></span></td></tr>
+        <tr><td>2028</td><td>北陸・日本海側</td><td>50社</td><td>300社</td><td><b>1億800万円</b></td><td><span class="pbar" style="width:26%"></span></td></tr>
+        <tr><td>2029</td><td>全国の産地</td><td>200社</td><td>1,000社</td><td><b>4億2,000万円</b></td><td><span class="pbar" style="width:100%"></span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">架空の会社の、仮の計画です。AI営業センターは月2,000件まで・リスト作成と結果レポート込み。AIと回線の原価は1社あたり月約3万円で、運用の人件費を入れて粗利率は約6割の想定。エンタメ事業（ゲーム4本）は無料で、売上は0円です。</p>
+  </section>
+</main>
+<footer>
+  FISH×TECH 2026（石川県 × 豊洲市場）チーム Chattso-GPT の試作です。Sakana Entertainment は架空の会社で、実在のSakana AI株式会社とは関係ありません。数字はすべて仮定で、実績ではありません。<br>
+  水揚げ予報アプリ「ハマヨミ」：<a href="https://yasuhitoyanagisawa.github.io/hamayomi/">https://yasuhitoyanagisawa.github.io/hamayomi/</a>
+</footer>
+<style>
+  .sim { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 900px) { .sim { grid-template-columns: 1fr; } }
+  .inputs { display: flex; flex-direction: column; gap: 12px; }
+  .inputs label { font-size: 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+  .inputs output { color: var(--coral); font-size: 16px; }
+  .inputs input[type=range] { width: 100%; accent-color: var(--coral); min-height: 28px; }
+  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+  .kpi { background: #EEF2FA; border-radius: 12px; padding: 12px 14px; }
+  .kpi p { margin: 0; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .kpi b { font-size: 26px; font-weight: 900; }
+  .kpi.hot { background: #FFF1EC; } .kpi.hot b { color: #B8361A; }
+  .results table, .results .note { grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: #F0F3F9; font-size: 13px; }
+  .pl td:nth-child(3), .pl td:nth-child(4), .pl td:nth-child(5) { text-align: right; }
+  .pl td:last-child { width: 26%; }
+  .pbar { display: block; height: 14px; border-radius: 7px; background: var(--coral); }
+</style>
+<script>
+const $ = (id) => document.getElementById(id);
+const yen = (v) => v >= 1e8 ? (v / 1e8).toFixed(1) + "億円" : v >= 1e4 ? Math.round(v / 1e4).toLocaleString() + "万円" : Math.round(v).toLocaleString() + "円";
+function sim() {
+  const calls = +$("i_calls").value, conn = $("i_conn").value / 100, lead = $("i_lead").value / 100, win = $("i_win").value / 100;
+  const buy = $("i_buy").value * 1e4, gm = $("i_gm").value / 100;
+  $("o_calls").textContent = calls + "件"; $("o_conn").textContent = Math.round(conn * 100) + "%";
+  $("o_lead").textContent = Math.round(lead * 100) + "%"; $("o_win").textContent = Math.round(win * 100) + "%";
+  $("o_buy").textContent = $("i_buy").value + "万円"; $("o_gm").textContent = Math.round(gm * 100) + "%";
+  const perMonth = calls * conn * lead * win;
+  let shops = 0; for (let m = 0; m < 6; m++) shops = shops * 0.9 + perMonth;
+  $("r_new").textContent = perMonth.toFixed(1) + "件";
+  $("r_shops").textContent = Math.round(shops) + "件";
+  $("r_sales").textContent = "+" + yen(shops * buy);
+  $("r_gp").textContent = "+" + yen(shops * buy * gm);
+  $("r_callsLabel").textContent = calls + "件";
+  $("r_human").textContent = "約" + yen(calls / 12 * 1500);
+  $("r_ai").textContent = "約" + yen(calls * 16);
+}
+["i_calls", "i_conn", "i_lead", "i_win", "i_buy", "i_gm"].forEach((id) => $(id).addEventListener("input", sim));
+sim();
+</script>
+</script>
+</body>
+</html>
